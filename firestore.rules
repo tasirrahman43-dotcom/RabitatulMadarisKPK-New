@@ -1,0 +1,553 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalHttpsUrl(data, field, maxLen) {
+      return !(field in data) ||
+             (data[field] is string &&
+              data[field].size() <= maxLen &&
+              (data[field].size() == 0 || data[field].matches('^https://.*')));
+    }
+
+    // Strictly verify the single central admin account on the backend (requires verified email claim).
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'tasirrahman43@gmail.com';
+    }
+
+    function isApprovedMadrasaOwner(madrasaId) {
+      return isSignedIn() &&
+             isValidId(madrasaId) &&
+             exists(/databases/$(database)/documents/madrasas/$(madrasaId)) &&
+             get(/databases/$(database)/documents/madrasas/$(madrasaId)).data.ownerUid == request.auth.uid &&
+             get(/databases/$(database)/documents/madrasas/$(madrasaId)).data.status == 'approved';
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+
+    function isValidUserProfile(data) {
+      return data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+             isOptionalString(data, 'email', 160) &&
+             isOptionalString(data, 'madrasaId', 128) &&
+             isOptionalString(data, 'wifaqNumber', 64) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMadrasa(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             data.wifaqNumber is string && data.wifaqNumber.size() >= 3 && data.wifaqNumber.size() <= 40 &&
+             data.wifaqNumber.matches('^[a-zA-Z0-9_\\-]+$') &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 140 &&
+             isOptionalString(data, 'nameUrdu', 140) &&
+             isOptionalString(data, 'namePashto', 140) &&
+             data.district is string && data.district.size() >= 2 && data.district.size() <= 60 &&
+             isOptionalString(data, 'tehsil', 80) &&
+             data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+             isOptionalString(data, 'nazimName', 100) &&
+             data.mohtamimName is string && data.mohtamimName.size() >= 2 && data.mohtamimName.size() <= 100 &&
+             data.publicPhone is string && data.publicPhone.size() >= 7 && data.publicPhone.size() <= 25 &&
+             isOptionalString(data, 'address', 240) &&
+             (!('category' in data) || data.category in ['BOYS', 'GIRLS', 'BOTH']) &&
+             (!('studentCount' in data) || (data.studentCount is int && data.studentCount >= 0 && data.studentCount <= 50000)) &&
+             (!('establishedYear' in data) || (data.establishedYear is int && data.establishedYear >= 1800 && data.establishedYear <= 2030)) &&
+             data.status in ['pending', 'approved', 'rejected', 'suspended'] &&
+             isOptionalString(data, 'adminNotes', 500) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMadrasaApplication(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             data.wifaqNumber is string && data.wifaqNumber.size() >= 3 && data.wifaqNumber.size() <= 40 &&
+             data.wifaqNumber.matches('^[a-zA-Z0-9_\\-]+$') &&
+             data.madrasaName is string && data.madrasaName.size() >= 2 && data.madrasaName.size() <= 140 &&
+             isOptionalString(data, 'madrasaNameUrdu', 140) &&
+             isOptionalString(data, 'madrasaNamePashto', 140) &&
+             data.district is string && data.district.size() >= 2 && data.district.size() <= 60 &&
+             data.tehsil is string && data.tehsil.size() >= 2 && data.tehsil.size() <= 80 &&
+             data.nazimName is string && data.nazimName.size() >= 2 && data.nazimName.size() <= 100 &&
+             data.mobileNumber is string && data.mobileNumber.size() >= 7 && data.mobileNumber.size() <= 25 &&
+             data.gmailAddress is string && data.gmailAddress.size() >= 6 && data.gmailAddress.size() <= 160 &&
+             data.gmailAddress.matches('^[a-zA-Z0-9._%+\\-]+@gmail\\.com$') &&
+             data.status in ['pending', 'approved', 'rejected', 'suspended'] &&
+             isOptionalString(data, 'adminNotes', 500) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAnnouncement(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 180 &&
+             isOptionalString(data, 'titleUrdu', 180) &&
+             isOptionalString(data, 'titlePashto', 180) &&
+             data.body is string && data.body.size() >= 2 && data.body.size() <= 4000 &&
+             isOptionalString(data, 'bodyUrdu', 4000) &&
+             isOptionalString(data, 'bodyPashto', 4000) &&
+             data.priority in ['NORMAL', 'IMPORTANT', 'URGENT'] &&
+             data.pinned is bool &&
+             data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCompetition(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+             isOptionalString(data, 'titleUrdu', 160) &&
+             isOptionalString(data, 'titlePashto', 160) &&
+             data.category in ['HIFZ', 'QIRAAT', 'NAAT', 'SPEECH'] &&
+             isOptionalString(data, 'description', 2000) &&
+             data.venue is string && data.venue.size() >= 2 && data.venue.size() <= 200 &&
+             data.eventDate is string && data.eventDate.size() >= 4 && data.eventDate.size() <= 40 &&
+             isOptionalString(data, 'deadline', 40) &&
+             data.feeAmountPkr is int && data.feeAmountPkr >= 0 && data.feeAmountPkr <= 100000 &&
+             isOptionalString(data, 'easypaisaNumber', 25) &&
+             isOptionalString(data, 'easypaisaTitle', 100) &&
+             isOptionalString(data, 'jazzcashNumber', 25) &&
+             isOptionalString(data, 'jazzcashTitle', 100) &&
+             data.status in ['DRAFT', 'OPEN', 'CLOSED', 'COMPLETED'] &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPaymentConfig(data) {
+      return data.easypaisaNumber is string && data.easypaisaNumber.size() >= 4 && data.easypaisaNumber.size() <= 25 &&
+             data.easypaisaTitle is string && data.easypaisaTitle.size() >= 2 && data.easypaisaTitle.size() <= 100 &&
+             data.jazzcashNumber is string && data.jazzcashNumber.size() >= 4 && data.jazzcashNumber.size() <= 25 &&
+             data.jazzcashTitle is string && data.jazzcashTitle.size() >= 2 && data.jazzcashTitle.size() <= 100 &&
+             isOptionalString(data, 'instructions', 1000) &&
+             isOptionalString(data, 'instructionsUrdu', 1000) &&
+             isOptionalString(data, 'instructionsPashto', 1000) &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRegistration(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             (!('submissionMode' in data) || data.submissionMode in ['PUBLIC_STUDENT', 'MADRASA_PORTAL']) &&
+             data.madrasaId is string && isValidId(data.madrasaId) &&
+             data.madrasaName is string && data.madrasaName.size() >= 2 && data.madrasaName.size() <= 140 &&
+             data.wifaqNumber is string && data.wifaqNumber.size() >= 3 && data.wifaqNumber.size() <= 40 &&
+             isOptionalString(data, 'district', 60) &&
+             isOptionalString(data, 'tehsil', 80) &&
+             data.competitionId is string && isValidId(data.competitionId) &&
+             data.competitionTitle is string && data.competitionTitle.size() >= 2 && data.competitionTitle.size() <= 160 &&
+             data.category in ['HIFZ', 'QIRAAT', 'NAAT', 'SPEECH'] &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 100 &&
+             data.fatherName is string && data.fatherName.size() >= 2 && data.fatherName.size() <= 100 &&
+             data.age is int && data.age >= 5 && data.age <= 35 &&
+             isOptionalString(data, 'dateOfBirth', 20) &&
+             isOptionalString(data, 'mobileNumber', 25) &&
+             isOptionalString(data, 'darja', 60) &&
+             data.feeAmountPkr is int && data.feeAmountPkr >= 0 && data.feeAmountPkr <= 100000 &&
+             data.paymentMethod in ['EASYPAISA', 'JAZZCASH'] &&
+             isOptionalString(data, 'senderAccountName', 100) &&
+             isOptionalString(data, 'senderPhone', 25) &&
+             data.transactionId is string && data.transactionId.size() >= 4 && data.transactionId.size() <= 64 &&
+             isOptionalString(data, 'receiptNote', 400) &&
+             isOptionalHttpsUrl(data, 'studentPhotoUrl', 1000) &&
+             isOptionalString(data, 'studentPhotoPath', 300) &&
+             isOptionalHttpsUrl(data, 'documentUrl', 1000) &&
+             isOptionalString(data, 'documentPath', 300) &&
+             isOptionalString(data, 'documentName', 160) &&
+             isOptionalString(data, 'documentMimeType', 80) &&
+             isOptionalHttpsUrl(data, 'paymentReceiptUrl', 1000) &&
+             isOptionalString(data, 'paymentReceiptPath', 300) &&
+             data.paymentStatus in ['PENDING_VERIFICATION', 'VERIFIED', 'REJECTED'] &&
+             (!('registrationStatus' in data) || data.registrationStatus in ['PENDING', 'APPROVED', 'REJECTED']) &&
+             isOptionalString(data, 'registrationNumber', 48) &&
+             isOptionalString(data, 'rejectionReason', 500) &&
+             isOptionalString(data, 'adminNotes', 500) &&
+             isOptionalString(data, 'verifiedByUid', 128) &&
+             (!('verifiedAt' in data) || isValidTimestamp(data.verifiedAt)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidResult(data) {
+      return data.competitionId is string && isValidId(data.competitionId) &&
+             data.competitionTitle is string && data.competitionTitle.size() >= 2 && data.competitionTitle.size() <= 160 &&
+             data.category in ['HIFZ', 'QIRAAT', 'NAAT', 'SPEECH'] &&
+             data.position is int && data.position >= 1 && data.position <= 20 &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 100 &&
+             isOptionalString(data, 'fatherName', 100) &&
+             data.madrasaName is string && data.madrasaName.size() >= 2 && data.madrasaName.size() <= 140 &&
+             data.district is string && data.district.size() >= 2 && data.district.size() <= 60 &&
+             (!('score' in data) || ((data.score is int || data.score is float) && data.score >= 0 && data.score <= 1000)) &&
+             isOptionalString(data, 'remarks', 300) &&
+             data.publishedByUid is string && data.publishedByUid.size() >= 1 && data.publishedByUid.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidEventNews(data) {
+      return data.type in ['EVENT', 'NEWS'] &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 180 &&
+             isOptionalString(data, 'titleUrdu', 180) &&
+             isOptionalString(data, 'titlePashto', 180) &&
+             data.body is string && data.body.size() >= 2 && data.body.size() <= 4000 &&
+             isOptionalString(data, 'bodyUrdu', 4000) &&
+             isOptionalString(data, 'bodyPashto', 4000) &&
+             isOptionalString(data, 'eventDate', 40) &&
+             isOptionalString(data, 'venue', 200) &&
+             data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 140 &&
+             isOptionalString(data, 'madrasaId', 128) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- COLLECTIONS ---
+
+    match /admins/{adminId} {
+      // Admin status is strictly verified via email_verified == true && email == 'tasirrahman43@gmail.com'.
+      allow get: if isAdmin() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().uid == request.auth.uid &&
+                       incoming().keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['uid', 'displayName', 'email', 'madrasaId', 'wifaqNumber', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       (request.auth.uid == userId || isAdmin()) &&
+                       incoming().uid == existing().uid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'madrasaId', 'wifaqNumber', 'updatedAt']);
+
+      allow delete: if isAdmin();
+    }
+
+    match /madrasas/{madrasaId} {
+      // Public directory contains ONLY non-PII fields for approved madrasas; owners see their own; admin sees all.
+      allow get: if isValidId(madrasaId) && (
+        resource == null ||
+        existing().status == 'approved' ||
+        isAdmin() ||
+        (isSignedIn() && existing().ownerUid == request.auth.uid)
+      );
+      allow list: if (
+        existing().status == 'approved' ||
+        isAdmin() ||
+        (isSignedIn() && existing().ownerUid == request.auth.uid)
+      );
+
+      allow create: if isSignedIn() &&
+                       isValidId(madrasaId) &&
+                       incoming().keys().hasAll(['ownerUid', 'wifaqNumber', 'name', 'district', 'city', 'mohtamimName', 'publicPhone', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['ownerUid', 'wifaqNumber', 'name', 'nameUrdu', 'namePashto', 'district', 'tehsil', 'city', 'nazimName', 'mohtamimName', 'publicPhone', 'address', 'category', 'studentCount', 'establishedYear', 'status', 'adminNotes', 'createdAt', 'updatedAt']) &&
+                       isValidMadrasa(incoming()) &&
+                       incoming().wifaqNumber == madrasaId &&
+                       (
+                         (incoming().ownerUid == request.auth.uid && incoming().status == 'pending' && !('adminNotes' in incoming())) ||
+                         isAdmin()
+                       );
+
+      allow update: if isSignedIn() &&
+                       isValidId(madrasaId) &&
+                       isValidMadrasa(incoming()) &&
+                       incoming().ownerUid == existing().ownerUid &&
+                       incoming().wifaqNumber == existing().wifaqNumber &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'nameUrdu', 'namePashto', 'district', 'tehsil', 'city', 'nazimName', 'mohtamimName', 'publicPhone', 'address', 'category', 'studentCount', 'establishedYear', 'status', 'adminNotes', 'updatedAt'])) ||
+                         (existing().ownerUid == request.auth.uid &&
+                          incoming().status == existing().status &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'nameUrdu', 'namePashto', 'district', 'tehsil', 'city', 'nazimName', 'mohtamimName', 'publicPhone', 'address', 'category', 'studentCount', 'establishedYear', 'updatedAt']))
+                       );
+
+      allow delete: if isAdmin() && isValidId(madrasaId);
+    }
+
+    match /madrasa_applications/{madrasaId} {
+      // Strictly private PII collection holding Gmail addresses and application details.
+      allow get: if isSignedIn() && isValidId(madrasaId) && (
+        isAdmin() ||
+        (resource != null && existing().ownerUid == request.auth.uid)
+      );
+      allow list: if isSignedIn() && (isAdmin() || existing().ownerUid == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(madrasaId) &&
+                       incoming().keys().hasAll([
+                         'ownerUid', 'wifaqNumber', 'madrasaName', 'district', 'tehsil',
+                         'nazimName', 'mobileNumber', 'gmailAddress', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'ownerUid', 'wifaqNumber', 'madrasaName', 'madrasaNameUrdu', 'madrasaNamePashto',
+                         'district', 'tehsil', 'nazimName', 'mobileNumber', 'gmailAddress',
+                         'status', 'adminNotes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidMadrasaApplication(incoming()) &&
+                       incoming().wifaqNumber == madrasaId &&
+                       incoming().ownerUid == request.auth.uid &&
+                       incoming().status == 'pending' &&
+                       !('adminNotes' in incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(madrasaId) &&
+                       isValidMadrasaApplication(incoming()) &&
+                       incoming().ownerUid == existing().ownerUid &&
+                       incoming().wifaqNumber == existing().wifaqNumber &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(madrasaId);
+    }
+
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId);
+      allow list: if true;
+
+      allow create: if isAdmin() &&
+                       isValidId(announcementId) &&
+                       incoming().authorUid == request.auth.uid &&
+                       incoming().keys().hasAll(['title', 'body', 'priority', 'pinned', 'authorUid', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['title', 'titleUrdu', 'titlePashto', 'body', 'bodyUrdu', 'bodyPashto', 'priority', 'pinned', 'authorUid', 'createdAt', 'updatedAt']) &&
+                       isValidAnnouncement(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(announcementId) &&
+                       isValidAnnouncement(incoming()) &&
+                       incoming().authorUid == existing().authorUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'titleUrdu', 'titlePashto', 'body', 'bodyUrdu', 'bodyPashto', 'priority', 'pinned', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(announcementId);
+    }
+
+    match /competitions/{competitionId} {
+      allow get: if isValidId(competitionId);
+      allow list: if true;
+
+      allow create: if isAdmin() &&
+                       isValidId(competitionId) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       incoming().keys().hasAll(['title', 'category', 'venue', 'eventDate', 'feeAmountPkr', 'status', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['title', 'titleUrdu', 'titlePashto', 'category', 'description', 'venue', 'eventDate', 'deadline', 'feeAmountPkr', 'easypaisaNumber', 'easypaisaTitle', 'jazzcashNumber', 'jazzcashTitle', 'status', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                       isValidCompetition(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(competitionId) &&
+                       isValidCompetition(incoming()) &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'titleUrdu', 'titlePashto', 'category', 'description', 'venue', 'eventDate', 'deadline', 'feeAmountPkr', 'easypaisaNumber', 'easypaisaTitle', 'jazzcashNumber', 'jazzcashTitle', 'status', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(competitionId);
+    }
+
+    match /payment_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'official';
+      allow list: if false;
+
+      allow create, update: if isAdmin() &&
+                               isValidId(configId) && configId == 'official' &&
+                               incoming().updatedByUid == request.auth.uid &&
+                               incoming().keys().hasAll(['easypaisaNumber', 'easypaisaTitle', 'jazzcashNumber', 'jazzcashTitle', 'updatedByUid', 'updatedAt']) &&
+                               incoming().keys().hasOnly(['easypaisaNumber', 'easypaisaTitle', 'jazzcashNumber', 'jazzcashTitle', 'instructions', 'instructionsUrdu', 'instructionsPashto', 'updatedByUid', 'updatedAt']) &&
+                               isValidPaymentConfig(incoming());
+
+      allow delete: if false;
+    }
+
+    match /registrations/{regId} {
+      // Strictly private PII: only verified admin or signed-in owner can read/list registrations.
+      allow get: if isSignedIn() && isValidId(regId) && (isAdmin() || existing().ownerUid == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || existing().ownerUid == request.auth.uid);
+
+      // Create allowed for EITHER:
+      //  (a) Public student registration WITHOUT Gmail login (ownerUid == 'public', madrasaId == 'public')
+      //  (b) Approved madrasa portal submission (signed-in owner of approved madrasa)
+      allow create: if isValidId(regId) &&
+                       incoming().keys().hasAll([
+                         'ownerUid', 'madrasaId', 'madrasaName', 'wifaqNumber', 'district', 'tehsil',
+                         'competitionId', 'competitionTitle', 'category',
+                         'studentName', 'fatherName', 'age', 'dateOfBirth', 'mobileNumber',
+                         'feeAmountPkr', 'paymentMethod', 'transactionId',
+                         'paymentStatus', 'registrationStatus', 'registrationNumber', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'ownerUid', 'submissionMode', 'madrasaId', 'madrasaName', 'wifaqNumber', 'district', 'tehsil',
+                         'competitionId', 'competitionTitle', 'category',
+                         'studentName', 'fatherName', 'age', 'dateOfBirth', 'mobileNumber', 'darja',
+                         'feeAmountPkr', 'paymentMethod', 'senderAccountName', 'senderPhone',
+                         'transactionId', 'receiptNote',
+                         'studentPhotoUrl', 'studentPhotoPath',
+                         'documentUrl', 'documentPath', 'documentName', 'documentMimeType',
+                         'paymentReceiptUrl', 'paymentReceiptPath',
+                         'paymentStatus', 'registrationStatus', 'registrationNumber', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidRegistration(incoming()) &&
+                       incoming().dateOfBirth is string && incoming().dateOfBirth.size() >= 6 && incoming().dateOfBirth.size() <= 20 &&
+                       incoming().tehsil is string && incoming().tehsil.size() >= 2 && incoming().tehsil.size() <= 80 &&
+                       incoming().district is string && incoming().district.size() >= 2 && incoming().district.size() <= 60 &&
+                       incoming().mobileNumber is string && incoming().mobileNumber.size() >= 7 && incoming().mobileNumber.size() <= 25 &&
+                       incoming().paymentStatus == 'PENDING_VERIFICATION' &&
+                       incoming().registrationStatus == 'PENDING' &&
+                       incoming().registrationNumber is string &&
+                       incoming().registrationNumber.matches('^RMKPK-20[0-9]{2}-[A-Z0-9]{6,10}$') &&
+                       exists(/databases/$(database)/documents/competitions/$(incoming().competitionId)) &&
+                       get(/databases/$(database)/documents/competitions/$(incoming().competitionId)).data.status in ['OPEN', 'ACTIVE', 'open', 'active'] &&
+                       incoming().feeAmountPkr == get(/databases/$(database)/documents/competitions/$(incoming().competitionId)).data.feeAmountPkr &&
+                       (
+                         (incoming().ownerUid == 'public' &&
+                          incoming().madrasaId == 'public' &&
+                          incoming().submissionMode == 'PUBLIC_STUDENT') ||
+                         (isSignedIn() &&
+                          incoming().ownerUid == request.auth.uid &&
+                          (!('submissionMode' in incoming()) || incoming().submissionMode == 'MADRASA_PORTAL') &&
+                          isApprovedMadrasaOwner(incoming().madrasaId))
+                       );
+
+      allow update: if isAdmin() &&
+                       isValidId(regId) &&
+                       isValidRegistration(incoming()) &&
+                       incoming().ownerUid == existing().ownerUid &&
+                       incoming().madrasaId == existing().madrasaId &&
+                       incoming().competitionId == existing().competitionId &&
+                       incoming().feeAmountPkr == existing().feeAmountPkr &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'paymentStatus', 'registrationStatus', 'registrationNumber',
+                         'rejectionReason', 'adminNotes', 'verifiedByUid', 'verifiedAt', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(regId) &&
+                       (isAdmin() || (existing().ownerUid == request.auth.uid && existing().paymentStatus == 'PENDING_VERIFICATION'));
+    }
+
+    match /registration_status/{regNo} {
+      // Zero-PII public status lookup by exact registration number ONLY (no listing/enumeration, no student PII).
+      allow get: if isValidId(regNo);
+      allow list: if false;
+
+      allow create: if isValidId(regNo) &&
+                       regNo.matches('^RMKPK-20[0-9]{2}-[A-Z0-9]{6,10}$') &&
+                       incoming().registrationNumber == regNo &&
+                       incoming().keys().hasAll([
+                         'registrationNumber', 'competitionTitle', 'category',
+                         'paymentStatus', 'registrationStatus', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'registrationNumber', 'competitionTitle', 'category',
+                         'paymentStatus', 'registrationStatus', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().competitionTitle is string && incoming().competitionTitle.size() >= 2 && incoming().competitionTitle.size() <= 160 &&
+                       incoming().category in ['HIFZ', 'QIRAAT', 'NAAT', 'SPEECH'] &&
+                       incoming().paymentStatus == 'PENDING_VERIFICATION' &&
+                       incoming().registrationStatus == 'PENDING' &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt);
+
+      allow update: if isAdmin() &&
+                       isValidId(regNo) &&
+                       incoming().registrationNumber == existing().registrationNumber &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().keys().hasOnly([
+                         'registrationNumber', 'competitionTitle', 'category',
+                         'paymentStatus', 'registrationStatus', 'rejectionReason', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().paymentStatus in ['PENDING_VERIFICATION', 'VERIFIED', 'REJECTED'] &&
+                       incoming().registrationStatus in ['PENDING', 'APPROVED', 'REJECTED'] &&
+                       isOptionalString(incoming(), 'rejectionReason', 500) &&
+                       isValidTimestamp(incoming().updatedAt);
+
+      allow delete: if isAdmin() && isValidId(regNo);
+    }
+
+    match /results/{resultId} {
+      allow get: if isValidId(resultId);
+      allow list: if true;
+
+      allow create: if isAdmin() &&
+                       isValidId(resultId) &&
+                       incoming().publishedByUid == request.auth.uid &&
+                       incoming().keys().hasAll(['competitionId', 'competitionTitle', 'category', 'position', 'studentName', 'madrasaName', 'district', 'publishedByUid', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['competitionId', 'competitionTitle', 'category', 'position', 'studentName', 'fatherName', 'madrasaName', 'district', 'score', 'remarks', 'publishedByUid', 'createdAt', 'updatedAt']) &&
+                       isValidResult(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(resultId) &&
+                       isValidResult(incoming()) &&
+                       incoming().publishedByUid == existing().publishedByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['competitionId', 'competitionTitle', 'category', 'position', 'studentName', 'fatherName', 'madrasaName', 'district', 'score', 'remarks', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(resultId);
+    }
+
+    match /events_news/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+
+      allow create: if isSignedIn() &&
+                       isValidId(itemId) &&
+                       incoming().authorUid == request.auth.uid &&
+                       incoming().keys().hasAll(['type', 'title', 'body', 'authorUid', 'authorName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['type', 'title', 'titleUrdu', 'titlePashto', 'body', 'bodyUrdu', 'bodyPashto', 'eventDate', 'venue', 'authorUid', 'authorName', 'madrasaId', 'createdAt', 'updatedAt']) &&
+                       isValidEventNews(incoming()) &&
+                       (
+                         isAdmin() ||
+                         ('madrasaId' in incoming() && incoming().madrasaId.size() > 0 && isApprovedMadrasaOwner(incoming().madrasaId))
+                       );
+
+      allow update: if isSignedIn() &&
+                       isValidId(itemId) &&
+                       isValidEventNews(incoming()) &&
+                       incoming().authorUid == existing().authorUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         isAdmin() ||
+                         (existing().authorUid == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['type', 'title', 'titleUrdu', 'titlePashto', 'body', 'bodyUrdu', 'bodyPashto', 'eventDate', 'venue', 'updatedAt']))
+                       );
+
+      allow delete: if isSignedIn() && isValidId(itemId) && (isAdmin() || existing().authorUid == request.auth.uid);
+    }
+  }
+}

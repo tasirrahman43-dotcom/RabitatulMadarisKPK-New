@@ -1,0 +1,296 @@
+{
+  "entities": {
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Server-managed marker document granting administrator privileges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Administrator Firebase Auth UID" }
+      },
+      "required": ["uid"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account record linking a Google-authenticated user to their optional madrasa.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "madrasaId": { "type": "string" },
+        "wifaqNumber": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "Madrasa": {
+      "title": "Madrasa",
+      "description": "Wifaq ul Madaris Al-Arabia Pakistan affiliated madrasa in KPK. Document ID is the normalized Wifaq affiliation number.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "wifaqNumber": { "type": "string" },
+        "name": { "type": "string" },
+        "nameUrdu": { "type": "string" },
+        "namePashto": { "type": "string" },
+        "district": { "type": "string" },
+        "tehsil": { "type": "string" },
+        "city": { "type": "string" },
+        "nazimName": { "type": "string" },
+        "mohtamimName": { "type": "string" },
+        "publicPhone": { "type": "string" },
+        "address": { "type": "string" },
+        "category": { "type": "string", "enum": ["BOYS", "GIRLS", "BOTH"] },
+        "studentCount": { "type": "integer" },
+        "establishedYear": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] },
+        "adminNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["ownerUid", "wifaqNumber", "name", "district", "city", "mohtamimName", "publicPhone", "status", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Official Rabitatul Madaris KPK announcement published by admin.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "titleUrdu": { "type": "string" },
+        "titlePashto": { "type": "string" },
+        "body": { "type": "string" },
+        "bodyUrdu": { "type": "string" },
+        "bodyPashto": { "type": "string" },
+        "priority": { "type": "string", "enum": ["NORMAL", "IMPORTANT", "URGENT"] },
+        "pinned": { "type": "boolean" },
+        "authorUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "priority", "pinned", "authorUid", "createdAt", "updatedAt"]
+    },
+    "Competition": {
+      "title": "Competition",
+      "description": "Islamic competition (Hifz, Qiraat, Naat, Speech) organized by Rabitatul Madaris KPK.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "titleUrdu": { "type": "string" },
+        "titlePashto": { "type": "string" },
+        "category": { "type": "string", "enum": ["HIFZ", "QIRAAT", "NAAT", "SPEECH"] },
+        "description": { "type": "string" },
+        "venue": { "type": "string" },
+        "eventDate": { "type": "string" },
+        "deadline": { "type": "string" },
+        "feeAmountPkr": { "type": "integer" },
+        "easypaisaNumber": { "type": "string" },
+        "easypaisaTitle": { "type": "string" },
+        "jazzcashNumber": { "type": "string" },
+        "jazzcashTitle": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "CLOSED", "COMPLETED"] },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "venue", "eventDate", "feeAmountPkr", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "PaymentConfig": {
+      "title": "PaymentConfig",
+      "description": "Official Easypaisa and JazzCash fee payment account details managed by admin.",
+      "type": "object",
+      "properties": {
+        "easypaisaNumber": { "type": "string" },
+        "easypaisaTitle": { "type": "string" },
+        "jazzcashNumber": { "type": "string" },
+        "jazzcashTitle": { "type": "string" },
+        "instructions": { "type": "string" },
+        "instructionsUrdu": { "type": "string" },
+        "instructionsPashto": { "type": "string" },
+        "updatedByUid": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["easypaisaNumber", "easypaisaTitle", "jazzcashNumber", "jazzcashTitle", "updatedByUid", "updatedAt"]
+    },
+    "CompetitionRegistration": {
+      "title": "CompetitionRegistration",
+      "description": "Student competition registration submitted either directly by a student (no Gmail login required) or by an approved madrasa portal account, with Firebase Storage photo/document/receipt references, manual payment verification, and independent approval status.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "submissionMode": { "type": "string", "enum": ["PUBLIC_STUDENT", "MADRASA_PORTAL"] },
+        "madrasaId": { "type": "string" },
+        "madrasaName": { "type": "string" },
+        "wifaqNumber": { "type": "string" },
+        "district": { "type": "string" },
+        "tehsil": { "type": "string" },
+        "competitionId": { "type": "string" },
+        "competitionTitle": { "type": "string" },
+        "category": { "type": "string", "enum": ["HIFZ", "QIRAAT", "NAAT", "SPEECH"] },
+        "studentName": { "type": "string" },
+        "fatherName": { "type": "string" },
+        "age": { "type": "integer" },
+        "dateOfBirth": { "type": "string" },
+        "mobileNumber": { "type": "string" },
+        "darja": { "type": "string" },
+        "feeAmountPkr": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["EASYPAISA", "JAZZCASH"] },
+        "senderAccountName": { "type": "string" },
+        "senderPhone": { "type": "string" },
+        "transactionId": { "type": "string" },
+        "receiptNote": { "type": "string" },
+        "studentPhotoUrl": { "type": "string" },
+        "studentPhotoPath": { "type": "string" },
+        "documentUrl": { "type": "string" },
+        "documentPath": { "type": "string" },
+        "documentName": { "type": "string" },
+        "documentMimeType": { "type": "string" },
+        "paymentReceiptUrl": { "type": "string" },
+        "paymentReceiptPath": { "type": "string" },
+        "paymentStatus": { "type": "string", "enum": ["PENDING_VERIFICATION", "VERIFIED", "REJECTED"] },
+        "registrationStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "registrationNumber": { "type": "string" },
+        "rejectionReason": { "type": "string" },
+        "adminNotes": { "type": "string" },
+        "verifiedByUid": { "type": "string" },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid", "madrasaId", "madrasaName", "wifaqNumber", "district", "tehsil",
+        "competitionId", "competitionTitle", "category",
+        "studentName", "fatherName", "age", "dateOfBirth", "mobileNumber",
+        "feeAmountPkr", "paymentMethod", "transactionId",
+        "paymentStatus", "registrationStatus", "registrationNumber", "createdAt", "updatedAt"
+      ]
+    },
+    "RegistrationStatus": {
+      "title": "RegistrationStatus",
+      "description": "Zero-PII status tracking document keyed by unique registration number so students without Gmail can check live Pending/Approved/Rejected status.",
+      "type": "object",
+      "properties": {
+        "registrationNumber": { "type": "string" },
+        "competitionTitle": { "type": "string" },
+        "category": { "type": "string", "enum": ["HIFZ", "QIRAAT", "NAAT", "SPEECH"] },
+        "paymentStatus": { "type": "string", "enum": ["PENDING_VERIFICATION", "VERIFIED", "REJECTED"] },
+        "registrationStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "rejectionReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["registrationNumber", "competitionTitle", "category", "paymentStatus", "registrationStatus", "createdAt", "updatedAt"]
+    },
+    "CompetitionResult": {
+      "title": "CompetitionResult",
+      "description": "Published winner result entry for a competition.",
+      "type": "object",
+      "properties": {
+        "competitionId": { "type": "string" },
+        "competitionTitle": { "type": "string" },
+        "category": { "type": "string", "enum": ["HIFZ", "QIRAAT", "NAAT", "SPEECH"] },
+        "position": { "type": "integer" },
+        "studentName": { "type": "string" },
+        "fatherName": { "type": "string" },
+        "madrasaName": { "type": "string" },
+        "district": { "type": "string" },
+        "score": { "type": "number" },
+        "remarks": { "type": "string" },
+        "publishedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["competitionId", "competitionTitle", "category", "position", "studentName", "madrasaName", "district", "publishedByUid", "createdAt", "updatedAt"]
+    },
+    "EventNews": {
+      "title": "EventNews",
+      "description": "Events and Islamic educational news published by admin or approved madrasas.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["EVENT", "NEWS"] },
+        "title": { "type": "string" },
+        "titleUrdu": { "type": "string" },
+        "titlePashto": { "type": "string" },
+        "body": { "type": "string" },
+        "bodyUrdu": { "type": "string" },
+        "bodyPashto": { "type": "string" },
+        "eventDate": { "type": "string" },
+        "venue": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "madrasaId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "body", "authorUid", "authorName", "createdAt", "updatedAt"]
+    },
+    "MadrasaApplication": {
+      "title": "MadrasaApplication",
+      "description": "Private PII application record holding madrasa Gmail address and registration details.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "wifaqNumber": { "type": "string" },
+        "madrasaName": { "type": "string" },
+        "madrasaNameUrdu": { "type": "string" },
+        "madrasaNamePashto": { "type": "string" },
+        "district": { "type": "string" },
+        "tehsil": { "type": "string" },
+        "nazimName": { "type": "string" },
+        "mobileNumber": { "type": "string" },
+        "gmailAddress": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] },
+        "adminNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "wifaqNumber", "madrasaName", "district", "tehsil", "nazimName", "mobileNumber", "gmailAddress", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Admin role marker documents (read-only self-check)."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles linking authenticated Google accounts to their madrasa."
+    },
+    "/madrasas/{madrasaId}": {
+      "schema": { "$ref": "#/entities/Madrasa" },
+      "description": "Affiliated KPK madrasas; approved entries are publicly listed in the directory."
+    },
+    "/madrasa_applications/{madrasaId}": {
+      "schema": { "$ref": "#/entities/MadrasaApplication" },
+      "description": "Strictly private madrasa applications containing Gmail address, accessible only to owner and verified admin."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Official public announcements managed by admin."
+    },
+    "/competitions/{competitionId}": {
+      "schema": { "$ref": "#/entities/Competition" },
+      "description": "Public Hifz, Qiraat, Naat, and Speech competitions managed by admin."
+    },
+    "/payment_config/{configId}": {
+      "schema": { "$ref": "#/entities/PaymentConfig" },
+      "description": "Official Easypaisa and JazzCash fee payment details (document ID: official)."
+    },
+    "/registrations/{regId}": {
+      "schema": { "$ref": "#/entities/CompetitionRegistration" },
+      "description": "Private student competition registrations with Easypaisa/JazzCash TID and manual admin verification status."
+    },
+    "/registration_status/{regNo}": {
+      "schema": { "$ref": "#/entities/RegistrationStatus" },
+      "description": "Zero-PII status lookup keyed by exact registration number."
+    },
+    "/results/{resultId}": {
+      "schema": { "$ref": "#/entities/CompetitionResult" },
+      "description": "Public published competition results managed by admin."
+    },
+    "/events_news/{itemId}": {
+      "schema": { "$ref": "#/entities/EventNews" },
+      "description": "Public events and Islamic educational news published by admin or approved madrasas."
+    }
+  }
+}

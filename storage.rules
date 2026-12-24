@@ -1,0 +1,62 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Global safety net: deny all by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'tasirrahman43@gmail.com';
+    }
+
+    function isValidImageUpload() {
+      return request.resource != null &&
+             request.resource.size < 5 * 1024 * 1024 &&
+             request.resource.contentType.matches('image/(jpeg|jpg|png|webp)');
+    }
+
+    function isValidDocumentUpload() {
+      return request.resource != null &&
+             request.resource.size < 5 * 1024 * 1024 &&
+             (request.resource.contentType.matches('image/(jpeg|jpg|png|webp)') ||
+              request.resource.contentType == 'application/pdf');
+    }
+
+    // Authenticated madrasa portal uploads: photos, required docs, and payment receipts.
+    // Accessible ONLY to the uploading madrasa owner and the verified central admin.
+    match /registrations/{ownerUid}/{regId}/{fileName} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == ownerUid);
+
+      allow create, update: if isSignedIn() &&
+                               request.auth.uid == ownerUid &&
+                               (
+                                 (fileName in ['student_photo.jpg', 'payment_receipt.jpg'] && isValidImageUpload()) ||
+                                 (fileName in ['required_document.jpg', 'required_document.pdf'] && isValidDocumentUpload())
+                               );
+
+      allow delete: if isAdmin() || (isSignedIn() && request.auth.uid == ownerUid);
+    }
+
+    // Public student registration uploads (no Gmail login required for create ONLY).
+    // Strictly private reads/deletes: ONLY verified central admin can inspect, overwrite, or delete.
+    match /public_registrations/{regId}/{fileName} {
+      allow read: if isAdmin();
+
+      allow create: if regId.matches('^[a-zA-Z0-9_\\-]{12,64}$') &&
+                       (
+                         (fileName in ['student_photo.jpg', 'payment_receipt.jpg'] && isValidImageUpload()) ||
+                         (fileName in ['required_document.jpg', 'required_document.pdf'] && isValidDocumentUpload())
+                       );
+
+      allow update, delete: if isAdmin();
+    }
+  }
+}
