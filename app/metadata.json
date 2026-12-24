@@ -1,0 +1,6 @@
+{
+  "name": "Rabitatul Madaris KPK",
+  "description": "Official app for Wifaq ul Madaris Al-Arabia Pakistan affiliated madrasas in Khyber Pakhtunkhwa — directory, announcements, competitions, fee payments, results, and events in Urdu and Pashto.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
