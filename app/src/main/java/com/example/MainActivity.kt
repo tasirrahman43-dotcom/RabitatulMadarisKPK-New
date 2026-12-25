@@ -184,7 +184,7 @@ private fun RabitatulMadarisApp(vm: RabitaViewModel) {
     var isCopyingDocument by remember { mutableStateOf(false) }
     var activeSlipReg by remember { mutableStateOf<CompetitionRegistration?>(null) }
 
-    val handlePickedImage: (Uri?, Boolean) -> Unit = { uri, isStudentPhoto ->
+    val handlePickedImage: (Uri?, Boolean) -> Unit = { uri: Uri?, isStudentPhoto: Boolean ->
         if (uri == null) {
             vm.showMessage(strings.noImageSelectedMsg)
         } else {
