@@ -35,7 +35,8 @@ object AppTranslations {
                 statusRejected = "آپ کی درخواست مسترد کردی گئی ہے",
                 documentOpenErrorMsg = "دستاویز کھولنے میں خرابی پیش آگئی",
                 officialPaymentDetails = "سرکاری ادائیگی کی تفصیلات",
-                manualVerificationNote = "ادائیگی کی تصدیق دستی طور پر کی جائے گی"
+                manualVerificationNote = "ادائیگی کی تصدیق دستی طور پر کی جائے گی",
+                easypaisaLabel = "ایزی پیسہ"
             )
 
             AppLanguage.PASHTO -> AppStrings(
@@ -67,7 +68,8 @@ object AppTranslations {
                 statusRejected = "ستاسو غوښتنلیک رد شوی دی",
                 documentOpenErrorMsg = "د سند په پرانیستلو کې تېروتنه",
                 officialPaymentDetails = "د رسمي تادیاتو معلومات",
-                manualVerificationNote = "د تادیې تصدیق به په لاسي ډول ترسره شي"
+                manualVerificationNote = "د تادیې تصدیق به په لاسي ډول ترسره شي",
+                easypaisaLabel = "ایزي پیسه"
             )
 
             AppLanguage.ENGLISH -> AppStrings(
@@ -99,7 +101,8 @@ object AppTranslations {
                 statusRejected = "Your application has been rejected",
                 documentOpenErrorMsg = "Error opening document",
                 officialPaymentDetails = "Official Payment Details",
-                manualVerificationNote = "Payment will be verified manually"
+                manualVerificationNote = "Payment will be verified manually",
+                easypaisaLabel = "Easypaisa"
             )
         }
     }
