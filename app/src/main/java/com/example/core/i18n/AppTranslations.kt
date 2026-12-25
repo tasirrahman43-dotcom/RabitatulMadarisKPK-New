@@ -70,6 +70,9 @@ object AppTranslations {
                 officialPaymentDetails = "د رسمي تادیاتو معلومات",
                 manualVerificationNote = "د تادیې تصدیق به په لاسي ډول ترسره شي",
                 easypaisaLabel = "ایزي پیسه"
+                copyAction = "کاپی کریں"
+                copyAction = "کاپي کړئ"
+                copyAction = "Copy"
             )
 
             AppLanguage.ENGLISH -> AppStrings(
