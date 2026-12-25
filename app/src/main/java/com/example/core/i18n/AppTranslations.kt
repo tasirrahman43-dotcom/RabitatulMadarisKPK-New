@@ -24,7 +24,8 @@ object AppTranslations {
                 retry = "دوبارہ کوشش کریں",
                 settings = "ترتیبات",
                 language = "زبان",
-                noImageSelectedMsg = "کوئی تصویر منتخب نہیں کی گئی"
+                noImageSelectedMsg = "کوئی تصویر منتخب نہیں کی گئی",
+                imageCacheErrorMsg = "تصویر محفوظ کرنے میں خرابی پیش آگئی"
             )
 
             AppLanguage.PASHTO -> AppStrings(
@@ -45,7 +46,8 @@ object AppTranslations {
                 retry = "بیا هڅه وکړئ",
                 settings = "امستنې",
                 language = "ژبه",
-                noImageSelectedMsg = "هیڅ انځور نه دی ټاکل شوی"
+                noImageSelectedMsg = "هیڅ انځور نه دی ټاکل شوی",
+                imageCacheErrorMsg = "د انځور په خوندي کولو کې تېروتنه"
             )
 
             AppLanguage.ENGLISH -> AppStrings(
@@ -66,7 +68,8 @@ object AppTranslations {
                 retry = "Try Again",
                 settings = "Settings",
                 language = "Language",
-                noImageSelectedMsg = "No image selected"
+                noImageSelectedMsg = "No image selected",
+                imageCacheErrorMsg = "Error saving image"
             )
         }
     }
