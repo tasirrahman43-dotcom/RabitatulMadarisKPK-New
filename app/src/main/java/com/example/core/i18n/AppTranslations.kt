@@ -33,7 +33,8 @@ object AppTranslations {
                 wifaqLoginSuccessMsg = "وفاق کی تصدیق کامیاب ہوگئی",
                 pendingApprovalNotice = "آپ کی درخواست منظوری کے انتظار میں ہے",
                 statusRejected = "آپ کی درخواست مسترد کردی گئی ہے",
-                documentOpenErrorMsg = "دستاویز کھولنے میں خرابی پیش آگئی"
+                documentOpenErrorMsg = "دستاویز کھولنے میں خرابی پیش آگئی",
+                officialPaymentDetails = "سرکاری ادائیگی کی تفصیلات"
             )
 
             AppLanguage.PASHTO -> AppStrings(
@@ -63,7 +64,8 @@ object AppTranslations {
                 wifaqLoginSuccessMsg = "د وفاق تصدیق بریالی شو",
                 pendingApprovalNotice = "ستاسو غوښتنلیک د منظورۍ په تمه دی",
                 statusRejected = "ستاسو غوښتنلیک رد شوی دی",
-                documentOpenErrorMsg = "د سند په پرانیستلو کې تېروتنه"
+                documentOpenErrorMsg = "د سند په پرانیستلو کې تېروتنه",
+                officialPaymentDetails = "د رسمي تادیاتو معلومات"
             )
 
             AppLanguage.ENGLISH -> AppStrings(
@@ -93,7 +95,8 @@ object AppTranslations {
                 wifaqLoginSuccessMsg = "Wifaq verification successful",
                 pendingApprovalNotice = "Your application is awaiting approval",
                 statusRejected = "Your application has been rejected",
-                documentOpenErrorMsg = "Error opening document"
+                documentOpenErrorMsg = "Error opening document",
+                officialPaymentDetails = "Official Payment Details"
             )
         }
     }
