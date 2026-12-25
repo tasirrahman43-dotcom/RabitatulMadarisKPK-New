@@ -38,5 +38,8 @@ data class AppStrings(
     val wifaqLoginSuccessMsg: String,
     val pendingApprovalNotice: String,
     val statusRejected: String,
-    val documentOpenErrorMsg: String
+    val documentOpenErrorMsg: String,
+
+    // Payment
+    val officialPaymentDetails: String
 )
