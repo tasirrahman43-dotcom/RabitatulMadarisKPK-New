@@ -44,4 +44,5 @@ data class AppStrings(
     val officialPaymentDetails: String,
     val manualVerificationNote: String,
     val easypaisaLabel: String
+    val copyAction: String
 )
