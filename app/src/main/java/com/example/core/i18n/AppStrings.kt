@@ -42,5 +42,6 @@ data class AppStrings(
 
     // Payment
     val officialPaymentDetails: String,
-    val manualVerificationNote: String
+    val manualVerificationNote: String,
+    val easypaisaLabel: String
 )
