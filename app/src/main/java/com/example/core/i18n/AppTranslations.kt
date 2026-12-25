@@ -25,7 +25,8 @@ object AppTranslations {
                 settings = "ترتیبات",
                 language = "زبان",
                 noImageSelectedMsg = "کوئی تصویر منتخب نہیں کی گئی",
-                imageCacheErrorMsg = "تصویر محفوظ کرنے میں خرابی پیش آگئی"
+                imageCacheErrorMsg = "تصویر محفوظ کرنے میں خرابی پیش آگئی",
+                galleryOpenErrorMsg = "گیلری کھولنے میں خرابی پیش آگئی"
             )
 
             AppLanguage.PASHTO -> AppStrings(
@@ -47,7 +48,8 @@ object AppTranslations {
                 settings = "امستنې",
                 language = "ژبه",
                 noImageSelectedMsg = "هیڅ انځور نه دی ټاکل شوی",
-                imageCacheErrorMsg = "د انځور په خوندي کولو کې تېروتنه"
+                imageCacheErrorMsg = "د انځور په خوندي کولو کې تېروتنه",
+                galleryOpenErrorMsg = "د ګالرۍ په پرانیستلو کې تېروتنه"
             )
 
             AppLanguage.ENGLISH -> AppStrings(
@@ -69,7 +71,8 @@ object AppTranslations {
                 settings = "Settings",
                 language = "Language",
                 noImageSelectedMsg = "No image selected",
-                imageCacheErrorMsg = "Error saving image"
+                imageCacheErrorMsg = "Error saving image",
+                galleryOpenErrorMsg = "Error opening gallery"
             )
         }
     }
