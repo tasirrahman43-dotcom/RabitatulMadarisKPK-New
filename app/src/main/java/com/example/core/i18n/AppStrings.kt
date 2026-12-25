@@ -31,5 +31,12 @@ data class AppStrings(
     // Image
     val noImageSelectedMsg: String
 val imageCacheErrorMsg: String
-val galleryOpenErrorMsg: String
+val galleryOpenErrorMsg: String,
+val regStatusNotFoundMsg: String,
+val wifaqNotFoundMsg: String,
+val wifaqWrongOwnerMsg: String,
+val wifaqLoginSuccessMsg: String,
+val pendingApprovalNotice: String,
+val statusRejected: String,
+val documentOpenErrorMsg: String
 )
