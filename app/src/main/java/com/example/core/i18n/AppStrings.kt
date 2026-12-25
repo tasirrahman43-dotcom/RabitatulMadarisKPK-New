@@ -1,4 +1,4 @@
-package com.example.core.i18n
+herepackage com.example.core.i18n
 
 import androidx.compose.runtime.Immutable
 
@@ -26,5 +26,8 @@ data class AppStrings(
     val error: String,
     val retry: String,
     val settings: String,
-    val language: String
+    val language: String,
+
+    // Image
+    val noImageSelectedMsg: String
 )
