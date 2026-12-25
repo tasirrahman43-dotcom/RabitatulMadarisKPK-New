@@ -69,3 +69,6 @@ object AppTranslations {
         }
     }
 }
+fun stringsFor(language: AppLanguage): AppStrings {
+    return AppTranslations.get(language)
+}
