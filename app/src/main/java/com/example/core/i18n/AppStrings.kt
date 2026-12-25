@@ -28,15 +28,15 @@ data class AppStrings(
     val settings: String,
     val language: String,
 
-    // Image
-    val noImageSelectedMsg: String
-val imageCacheErrorMsg: String
-val galleryOpenErrorMsg: String,
-val regStatusNotFoundMsg: String,
-val wifaqNotFoundMsg: String,
-val wifaqWrongOwnerMsg: String,
-val wifaqLoginSuccessMsg: String,
-val pendingApprovalNotice: String,
-val statusRejected: String,
-val documentOpenErrorMsg: String
+    // Image and Documents
+    val noImageSelectedMsg: String,
+    val imageCacheErrorMsg: String,
+    val galleryOpenErrorMsg: String,
+    val regStatusNotFoundMsg: String,
+    val wifaqNotFoundMsg: String,
+    val wifaqWrongOwnerMsg: String,
+    val wifaqLoginSuccessMsg: String,
+    val pendingApprovalNotice: String,
+    val statusRejected: String,
+    val documentOpenErrorMsg: String
 )
