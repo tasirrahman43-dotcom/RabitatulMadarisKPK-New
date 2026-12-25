@@ -1,4 +1,4 @@
-herepackage com.example.core.i18n
+package com.example.core.i18n
 
 import androidx.compose.runtime.Immutable
 
