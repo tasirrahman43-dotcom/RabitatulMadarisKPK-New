@@ -6,6 +6,7 @@ object AppTranslations {
 
         return when (language) {
 
+            // URDU
             AppLanguage.URDU -> AppStrings(
                 appTitle = "رابطۃ المدارس خیبر پختونخوا",
                 appSubtitle = "مدارس کا تعلیمی نظام",
@@ -42,9 +43,11 @@ object AppTranslations {
                 officialPaymentDetails = "سرکاری ادائیگی کی تفصیلات",
                 manualVerificationNote = "ادائیگی کی تصدیق دستی طور پر کی جائے گی",
                 easypaisaLabel = "ایزی پیسہ",
-                copyAction = "کاپی کریں"
+                copyAction = "کاپی کریں",
+                copiedMsg = "کاپی ہوگیا"
             )
 
+            // PASHTO
             AppLanguage.PASHTO -> AppStrings(
                 appTitle = "رابطة المدارس خیبر پښتونخوا",
                 appSubtitle = "د مدارسو تعلیمي نظام",
@@ -81,9 +84,11 @@ object AppTranslations {
                 officialPaymentDetails = "د رسمي تادیاتو معلومات",
                 manualVerificationNote = "د تادیې تصدیق به په لاسي ډول ترسره شي",
                 easypaisaLabel = "ایزي پیسه",
-                copyAction = "کاپي کړئ"
+                copyAction = "کاپي کړئ",
+                copiedMsg = "کاپي شو"
             )
 
+            // ENGLISH
             AppLanguage.ENGLISH -> AppStrings(
                 appTitle = "Rabitatul Madaris KPK",
                 appSubtitle = "Madrasa Education System",
@@ -120,7 +125,8 @@ object AppTranslations {
                 officialPaymentDetails = "Official Payment Details",
                 manualVerificationNote = "Payment will be verified manually",
                 easypaisaLabel = "Easypaisa",
-                copyAction = "Copy"
+                copyAction = "Copy",
+                copiedMsg = "Copied successfully"
             )
         }
     }
