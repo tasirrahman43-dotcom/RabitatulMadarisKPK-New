@@ -1,13 +1,18 @@
 package com.example.core.i18n
 
-class LanguageRepositoryImpl : LanguageRepository {
-    private var currentLanguage = "ur"
+import kotlinx.coroutines.flow.first
+
+class LanguageRepositoryImpl(
+    private val preferences: LanguagePreferences
+) : LanguageRepository {
 
     override suspend fun getLanguage(): String {
-        return currentLanguage
+        return preferences.languageFlow.first().code
     }
 
     override suspend fun setLanguage(language: String) {
-        currentLanguage = language
+        preferences.setLanguage(
+            AppLanguage.fromCode(language)
+        )
     }
 }
