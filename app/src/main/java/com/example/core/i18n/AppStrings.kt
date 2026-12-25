@@ -45,6 +45,12 @@ data class AppStrings(
     val officialPaymentDetails: String,
     val manualVerificationNote: String,
     val easypaisaLabel: String,
+    val jazzcashLabel: String,
     val copyAction: String,
-    val copiedMsg: String
+    val copiedMsg: String,
+
+    // Google Sign In
+    val signInTitle: String,
+    val signInSubtitle: String,
+    val signInWithGoogle: String
 )
