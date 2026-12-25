@@ -34,7 +34,8 @@ object AppTranslations {
                 pendingApprovalNotice = "آپ کی درخواست منظوری کے انتظار میں ہے",
                 statusRejected = "آپ کی درخواست مسترد کردی گئی ہے",
                 documentOpenErrorMsg = "دستاویز کھولنے میں خرابی پیش آگئی",
-                officialPaymentDetails = "سرکاری ادائیگی کی تفصیلات"
+                officialPaymentDetails = "سرکاری ادائیگی کی تفصیلات",
+                manualVerificationNote = "ادائیگی کی تصدیق دستی طور پر کی جائے گی"
             )
 
             AppLanguage.PASHTO -> AppStrings(
@@ -65,7 +66,8 @@ object AppTranslations {
                 pendingApprovalNotice = "ستاسو غوښتنلیک د منظورۍ په تمه دی",
                 statusRejected = "ستاسو غوښتنلیک رد شوی دی",
                 documentOpenErrorMsg = "د سند په پرانیستلو کې تېروتنه",
-                officialPaymentDetails = "د رسمي تادیاتو معلومات"
+                officialPaymentDetails = "د رسمي تادیاتو معلومات",
+                manualVerificationNote = "د تادیې تصدیق به په لاسي ډول ترسره شي"
             )
 
             AppLanguage.ENGLISH -> AppStrings(
@@ -96,7 +98,8 @@ object AppTranslations {
                 pendingApprovalNotice = "Your application is awaiting approval",
                 statusRejected = "Your application has been rejected",
                 documentOpenErrorMsg = "Error opening document",
-                officialPaymentDetails = "Official Payment Details"
+                officialPaymentDetails = "Official Payment Details",
+                manualVerificationNote = "Payment will be verified manually"
             )
         }
     }
