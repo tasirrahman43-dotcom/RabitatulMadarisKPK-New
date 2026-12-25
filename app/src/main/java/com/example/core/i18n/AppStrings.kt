@@ -41,5 +41,6 @@ data class AppStrings(
     val documentOpenErrorMsg: String,
 
     // Payment
-    val officialPaymentDetails: String
+    val officialPaymentDetails: String,
+    val manualVerificationNote: String
 )
