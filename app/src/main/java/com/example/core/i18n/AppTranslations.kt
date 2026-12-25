@@ -1,4 +1,3 @@
-
 package com.example.core.i18n
 
 object AppTranslations {
@@ -24,7 +23,8 @@ object AppTranslations {
                 error = "خرابی پیش آگئی",
                 retry = "دوبارہ کوشش کریں",
                 settings = "ترتیبات",
-                language = "زبان"
+                language = "زبان",
+                noImageSelectedMsg = "کوئی تصویر منتخب نہیں کی گئی"
             )
 
             AppLanguage.PASHTO -> AppStrings(
@@ -44,7 +44,8 @@ object AppTranslations {
                 error = "تېروتنه رامنځته شوه",
                 retry = "بیا هڅه وکړئ",
                 settings = "امستنې",
-                language = "ژبه"
+                language = "ژبه",
+                noImageSelectedMsg = "هیڅ انځور نه دی ټاکل شوی"
             )
 
             AppLanguage.ENGLISH -> AppStrings(
@@ -64,11 +65,13 @@ object AppTranslations {
                 error = "An error occurred",
                 retry = "Try Again",
                 settings = "Settings",
-                language = "Language"
+                language = "Language",
+                noImageSelectedMsg = "No image selected"
             )
         }
     }
 }
+
 fun stringsFor(language: AppLanguage): AppStrings {
     return AppTranslations.get(language)
 }
