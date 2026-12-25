@@ -144,7 +144,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun RabitatulMadarisApp(vm: RabitaViewModel) {
     val language by vm.language.collectAsStateWithLifecycle()
-    val strings = remember(language) { stringsFor(language) }
+    val strings: com.example.core.i18n.AppStrings = stringsFor(language)
     val layoutDirection = if (language.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
 
     val currentUser by vm.currentUser.collectAsStateWithLifecycle()
