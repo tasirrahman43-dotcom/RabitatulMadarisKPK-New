@@ -78,6 +78,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.core.i18n.LanguagePreferences
 import com.example.core.i18n.stringsFor
+import com.example.core.i18n.AppStrings
 import com.example.data.CompetitionRegistration
 import com.example.data.RabitaRepository
 import com.example.data.StorageUploadHelper
