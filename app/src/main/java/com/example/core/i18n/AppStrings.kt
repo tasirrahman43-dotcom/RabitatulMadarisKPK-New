@@ -31,4 +31,5 @@ data class AppStrings(
     // Image
     val noImageSelectedMsg: String
 val imageCacheErrorMsg: String
+val galleryOpenErrorMsg: String
 )
