@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 data class AppStrings(
+
     val appTitle: String,
     val appSubtitle: String,
     val wifaqBadge: String,
@@ -43,6 +44,6 @@ data class AppStrings(
     // Payment
     val officialPaymentDetails: String,
     val manualVerificationNote: String,
-    val easypaisaLabel: String
+    val easypaisaLabel: String,
     val copyAction: String
 )
